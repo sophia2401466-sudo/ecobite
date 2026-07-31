@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoBite — Save Food, Save Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest-800:#1b4332;
+    --forest-900:#123024;
+    --leaf-600:#3f8a5f;
+    --leaf-700:#2f6b48;
+    --paper:#ffffff;
+    --bg:#f7f7f4;
+    --amber:#b5651d;
+    --ink:#16241b;
+    --line:rgba(22,36,27,0.14);
+    --muted:#5d6a5f;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:60px 20px 100px;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;
+    max-width:560px;
+    margin-bottom:52px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--leaf-700);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before,.eyebrow::after{
+    content:"";
+    height:1px;
+    width:28px;
+    background:var(--leaf-700);
+    opacity:0.5;
+  }
+
+  .stamp-wrap{
+    position:relative;
+    width:168px;
+    height:168px;
+    margin:0 auto 28px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .stamp-ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:2px dashed rgba(22,36,27,0.22);
+    animation:spin 34s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .stamp-logo{
+    position:absolute;
+    inset:14px;
+    border-radius:50%;
+    background:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    box-shadow:0 14px 32px rgba(22,36,27,0.16), inset 0 0 0 6px var(--forest-800);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .stamp-logo img{width:78%;height:78%;object-fit:contain;}
+
+  .stamp-wrap:hover .stamp-logo{transform:scale(1.06) rotate(-2deg);}
+  .stamp-wrap:active .stamp-logo{transform:scale(0.96);}
+
+  .tap-hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:14px;
+    letter-spacing:0.04em;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:56px;
+    line-height:1;
+    letter-spacing:-0.01em;
+    margin-bottom:16px;
+    color:var(--forest-900);
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--leaf-600);
+  }
+
+  .subtitle{
+    font-size:16px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  /* ---------- RESTAURANT LIST (vertical) ---------- */
+  .restaurants{
+    display:none;
+    width:100%;
+    max-width:480px;
+    flex-direction:column;
+    gap:14px;
+    animation:reveal .5s ease both;
+  }
+  @keyframes reveal{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .grid-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    text-align:left;
+    margin-bottom:4px;
+  }
+
+  .row{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    box-shadow:0 2px 8px rgba(22,36,27,0.05);
+  }
+  .row:hover{
+    transform:translateX(4px);
+    border-color:var(--leaf-600);
+    box-shadow:0 8px 20px rgba(22,36,27,0.12);
+  }
+  .row img{
+    width:56px;
+    height:56px;
+    object-fit:contain;
+    flex-shrink:0;
+    border-radius:10px;
+    background:#fafaf8;
+  }
+  .row .name{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.03em;
+    color:var(--forest-800);
+    flex:1;
+    text-align:left;
+  }
+  .row .arrow{
+    font-size:16px;
+    color:var(--leaf-600);
+    transition:transform .2s ease;
+  }
+  .row:hover .arrow{transform:translateX(4px);}
+
+  /* ---------- RECEIPT / OFFER ---------- */
+  .receipt-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(22,36,27,0.45);
+    backdrop-filter:blur(3px);
+    align-items:flex-start;
+    justify-content:center;
+    padding:8vh 20px;
+    z-index:50;
+  }
+
+  .receipt{
+    background:var(--paper);
+    color:var(--ink);
+    width:100%;
+    max-width:330px;
+    font-family:'IBM Plex Mono', monospace;
+    padding:30px 26px 34px;
+    position:relative;
+    animation:print .4s cubic-bezier(.2,.9,.3,1) both;
+    box-shadow:0 30px 60px rgba(22,36,27,0.3);
+    border:1px solid var(--line);
+  }
+  @keyframes print{
+    from{opacity:0; transform:translateY(-24px) scaleY(.96); transform-origin:top;}
+    to{opacity:1; transform:translateY(0) scaleY(1);}
+  }
+  /* torn edge */
+  .receipt::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-11px;
+    height:22px;
+    background:
+      linear-gradient(-45deg, var(--paper) 50%, transparent 50%),
+      linear-gradient(45deg, var(--paper) 50%, transparent 50%);
+    background-size:16px 22px;
+    background-position:0 0;
+    background-repeat:repeat-x;
+  }
+
+  .receipt-close{
+    position:absolute;
+    top:14px; right:16px;
+    font-size:18px;
+    color:rgba(22,36,27,0.4);
+    cursor:pointer;
+    line-height:1;
+  }
+  .receipt-close:hover{color:var(--ink);}
+
+  .receipt .brand{
+    text-align:center;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:-0.01em;
+    margin-bottom:4px;
+  }
+  .receipt .tagline{
+    text-align:center;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--leaf-700);
+    margin-bottom:18px;
+  }
+
+  .receipt hr{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:14px 0;
+  }
+
+  .receipt .offer-name{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  .receipt .offer-body{
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    margin-bottom:16px;
+  }
+
+  .receipt .stamp-badge{
+    display:inline-block;
+    font-size:10px;
+    letter-spacing:0.06em;
+    color:var(--amber);
+    border:1.5px solid var(--amber);
+    border-radius:6px;
+    padding:4px 10px;
+    transform:rotate(-3deg);
+  }
+
+  .receipt .barcode{
+    margin-top:20px;
+    height:34px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 9px);
+    opacity:0.85;
+  }
+
+  footer{
+    margin-top:64px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  @media (max-width:480px){
+    h1{font-size:42px;}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Cairo · Restaurant Deals</div>
+
+  <div class="stamp-wrap" id="mainLogo">
+    <div class="stamp-ring"></div>
+    <div class="stamp-logo">
+      <img src="ecobite.jpg" alt="EcoBite logo">
+    </div>
+  </div>
+  <div class="tap-hint">— tap the stamp to open —</div>
+
+  <h1>Eco<em>Bite</em></h1>
+  <p class="subtitle">Real discounts from real restaurants. Every offer here is a small win against food waste — and your budget.</p>
+</div>
+
+<div class="restaurants" id="restaurants">
+  <div class="grid-label">Choose a restaurant</div>
+</div>
+
+<footer>EcoBite</footer>
+
+<div class="receipt-overlay" id="overlay">
+  <div class="receipt">
+    <span class="receipt-close" id="closeBtn">&times;</span>
+    <div class="brand" id="offerBrand">Restaurant</div>
+    <div class="tagline">EcoBite Deal Slip</div>
+    <hr>
+    <div class="offer-name">Today's offer</div>
+    <div class="offer-body" id="offerBody">—</div>
+    <span class="stamp-badge" id="offerBranch">Branch</span>
+    <div class="barcode"></div>
+  </div>
+</div>
+
+<script>
+const offers=[
+  {name:"Domino's",img:"dominos.jpg",body:"Buy 3 pizzas for only <b>150 LE</b>.",branch:"Korba branch only"},
+  {name:"Dunkin",img:"dunkin.jpg",body:"Buy 6 donuts for only <b>50 LE</b>.",branch:"All branches except Shorouk"},
+  {name:"KFC",img:"kfc.jpg",body:"12 pcs chicken + large fries + 1L Coca-Cola for <b>125 LE</b>.",branch:"Masr El Gedida branch only"},
+  {name:"Pizza Hut",img:"pizzahut.jpg",body:"4 pizzas for only <b>300 LE</b>.",branch:"All branches"},
+  {name:"McDonald's",img:"mcdonalds.jpg",body:"Large Big Tasty combo for only <b>100 LE</b>.",branch:"All branches"}
+];
+
+const list=document.getElementById("restaurants");
+offers.forEach((o,i)=>{
+  const row=document.createElement("div");
+  row.className="row";
+  row.innerHTML=`<img src="${o.img}" alt="${o.name}"><div class="name">${o.name}</div><div class="arrow">&rarr;</div>`;
+  row.addEventListener("click",()=>showOffer(i));
+  list.appendChild(row);
+});
+
+document.getElementById("mainLogo").addEventListener("click",()=>{
+  list.style.display="flex";
+  list.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+
+function showOffer(i){
+  const o=offers[i];
+  document.getElementById("offerBrand").innerHTML=o.name;
+  document.getElementById("offerBody").innerHTML=o.body;
+  document.getElementById("offerBranch").innerText=o.branch;
+  document.getElementById("overlay").style.display="flex";
+}
+
+document.getElementById("closeBtn").addEventListener("click",()=>{
+  document.getElementById("overlay").style.display="none";
+});
+document.getElementById("overlay").addEventListener("click",(e)=>{
+  if(e.target.id==="overlay") e.target.style.display="none";
+});
+</script>
+
+</body>
+</html>
